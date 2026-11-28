@@ -18,7 +18,7 @@ the text as published; the reference list is below it in `post/POST_with_referen
 | `post/quote_check.tsv` | Every quotation in the post, with the reference whose saved text contains it. |
 | `post/support_check.tsv` | For claims that are not quotations: the words of the cited source that carry them. |
 | `post/tables_in_post.tsv` | Every figure in the post's tables, with the references of its table. |
-| `figure/` | The figure (Nvidia's revenue by region on both bases) as a web page, its data, and the list of its 22 documents. |
+| `figure/` | The figure (Nvidia's revenue by region on both bases) as a web page, its data, the list of its 22 documents, and for each quarter got by subtraction what it was taken from (`figure/derived_quarters.tsv`). |
 | `docs/index.html` | The same figure as a stand-alone page. |
 | `data/press_items.tsv`, `data/press_counts.tsv` | 201 dated press items, statements and letters on the Singapore line, each marked by how it reads the line; counts by period. |
 | `data/peers_*.csv` | Singapore revenue lines of other chip companies, with the address each figure was read at. |
@@ -47,6 +47,23 @@ python3 scripts/check_repo.py
 It confirms that taking the markers out of the referenced post gives back the post as written, that every quotation is in
 the saved text of the reference it is cited to, that the supporting words for the other claims are in their sources, and
 that every row of the figure's data sums to its total. A deliberately false line must fail.
+
+## Reproducing the figure
+
+The figure is one page written by hand, with its numbers inside it (`figure/nvidia_revenue_by_region.html`; `docs/index.html`
+is the same page as a stand-alone document). Nothing has to be built: open `docs/index.html` in a browser. The same numbers
+are in `figure/nvidia_region_quarterly_both_bases.csv`, one row a quarter and basis, each naming the filing it was read in.
+
+The check script follows every number from the page back to a filing held here:
+
+- the numbers the two pages draw are the rows of the data file, quarter for quarter;
+- for each quarter Nvidia reported, the row's figures stand side by side in the saved text of the filing the row names
+  (`sources/documents/<id>/text.txt`);
+- for each quarter got by subtraction, `figure/derived_quarters.tsv` says which filed period it was taken from and what was
+  subtracted; added back, the figures give the period's figures, and those stand side by side in the saved text of that filing;
+- the as-filed figures of `data/nvidia_geo_revenue.csv` stand side by side in the saved text of the filing each row gives.
+
+Each of these has a control: the same test with one figure raised by one must fail, or the script stops.
 
 ## Limits
 
